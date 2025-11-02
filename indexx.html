@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mặc dù ghét nhưng mà nhớ quá ?</title>
+  <style>
+    :root{
+      --pink:#ffc0cb;
+      --hotpink:#ff66a3;
+      --text:#222;
+      --white:#fff;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; min-height:100dvh;
+      background:var(--pink);
+      font-family: Arial, Helvetica, sans-serif;
+      display:grid; place-items:center;
+      overflow:hidden;
+    }
+    
+    /* Khung chính giống cửa sổ Tkinter */
+    .card{
+      background:var(--pink);
+      border:0;
+      padding:28px 28px 24px;
+      text-align:center;
+      border-radius:18px;
+      box-shadow:0 20px 40px rgba(0,0,0,.15);
+      max-width: 520px; width:min(92vw,520px);
+    }
+    h1{
+      margin:0 0 18px; font-size:28px;
+      color:#000; font-weight:800; letter-spacing:.5px;
+      text-transform:uppercase;
+    }
+    .btn{
+      appearance:none; border:0; outline:0;
+      padding:12px 22px; font-size:16px; font-weight:700;
+      border-radius:999px; cursor:pointer;
+      background:var(--white); color:#000;
+      transition: .15s transform ease, .15s filter ease, .15s background ease;
+      box-shadow:0 8px 18px rgba(0,0,0,.12);
+    }
+    .btn:hover{ background:#ff9db8; color:#fff; transform: translateY(-1px); }
+    .btn:active{ transform: translateY(0); filter:brightness(.97); }
+
+    /* Popup “cửa sổ con” */
+    .popup{
+      position:fixed; width:300px; height:100px;
+      background:var(--pink);
+      border-radius:12px;
+      box-shadow:0 10px 20px rgba(0,0,0,.18);
+      display:grid; place-items:center;
+      pointer-events:none; /* không cản trở nút bấm */
+      animation: pop .18s ease-out;
+    }
+    .popup span{
+      font-weight:800; font-size:18px;
+      color:#000; text-transform:uppercase;
+      user-select:none;
+    }
+    @keyframes pop{
+      from{ transform:scale(.9); opacity:0 }
+      to  { transform:scale(1);  opacity:1 }
+    }
+
+    /* Trái tim bay cho vui */
+    .heart{
+      position:fixed; font-size:18px; opacity:.9;
+      animation: float 2.8s ease-in forwards;
+      pointer-events:none;
+    }
+    @keyframes float{
+      to{ transform: translateY(-120px); opacity:0 }
+    }
+    footer{
+      position:fixed; bottom:10px; left:0; right:0;
+      text-align:center; font-size:12px; color:#00000090;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="card" role="dialog" aria-label="Lời nhắn dễ thương">
+    <h1>NÈ CÁI ANH ĐÁNG GHÉT !</h1>
+    <button id="btn" class="btn">ẤN VÔ LÀ MẤT TIỀN Á 💸</button>
+  </main>
+
+  <footer>Made with 💖</footer>
+
+  <script>
+    // Tạo popup hồng ở vị trí ngẫu nhiên (y như Tkinter Toplevel)
+    function createPopup() {
+      const w = 300, h = 100;
+      const maxX = Math.max(0, window.innerWidth  - w);
+      const maxY = Math.max(0, window.innerHeight - h);
+
+      const x = Math.floor(Math.random() * (maxX + 1));
+      const y = Math.floor(Math.random() * (maxY + 1));
+
+      const p = document.createElement('div');
+      p.className = 'popup';
+      p.style.left = x + 'px';
+      p.style.top  = y + 'px';
+
+      const span = document.createElement('span');
+      span.textContent = 'NHỚ EM HÔNG 💕';
+      p.appendChild(span);
+
+      document.body.appendChild(p);
+
+      // tự biến mất sau 1.5s
+      setTimeout(() => p.remove(), 1500);
+    }
+
+    // Thả một trái tim bay ngẫu nhiên (cho cute)
+    function dropHeart(){
+      const h = document.createElement('div');
+      h.className = 'heart';
+      h.textContent = ['💖','💘','💗','💓','💞'][Math.floor(Math.random()*5)];
+      const x = Math.random() * (window.innerWidth - 30);
+      const y = Math.random() * (window.innerHeight - 30);
+      h.style.left = x + 'px';
+      h.style.top  = (y + 40) + 'px';
+      document.body.appendChild(h);
+      setTimeout(()=>h.remove(), 2800);
+    }
+
+    // Khi bấm nút: bắt đầu spam popup mỗi 600ms (giống root.after(600, open_new_window))
+    let timer = null;
+    document.getElementById('btn').addEventListener('click', () => {
+      if (timer) return; // bấm lần 1 để bắt đầu
+      createPopup(); dropHeart();
+      timer = setInterval(() => { createPopup(); dropHeart(); }, 600);
+    });
+
+    // Nếu muốn dừng lại sau 8 giây (tuỳ chọn) thì bỏ comment dòng dưới:
+    // setTimeout(() => { if (timer) { clearInterval(timer); timer = null; } }, 8000);
+  </script>
+</body>
+</html>
